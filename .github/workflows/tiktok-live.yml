@@ -15,16 +15,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install TikTokLive requests
+      - run: pip install TikTokLive requests yt-dlp
       - run: python check.py
         env:
           TIKTOK_USER: ${{ secrets.TIKTOK_USER }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TEST: ${{ github.event_name }}
+      - name: Check posts
+        if: always()
+        run: python posts.py
+        env:
+          TIKTOK_USER: ${{ secrets.TIKTOK_USER }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - name: Save state
+        if: always()
         run: |
           git config user.name bot
           git config user.email bot@users.noreply.github.com
-          git add state.txt
+          for f in state.txt posts.txt; do if [ -f $f ]; then git add $f; fi; done
           git diff --cached --quiet || (git commit -m "update state" && git push)
