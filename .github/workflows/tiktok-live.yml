@@ -21,7 +21,6 @@ jobs:
           TIKTOK_USER: ${{ secrets.TIKTOK_USER }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TEST: ${{ github.event_name }}
       - name: Check posts
         if: always()
         run: python posts.py
